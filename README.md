@@ -6,7 +6,7 @@
 
 *The real marketplace UI on a local Hardhat chain, driven through a scripted stand-in for MetaMask: connect, buy, resell, live activity feed, analytics. Silent, 37 seconds. [Full quality mp4](docs/demo.mp4). How it was recorded is in [docs/DEMO_RECORDING.md](docs/DEMO_RECORDING.md).*
 
-ERC-721 NFT marketplace with batch minting, royalties and a PostgreSQL event indexer, on a local Hardhat chain. Creators mint single or batch NFTs with IPFS metadata, list them on a marketplace contract that pays royalties and a platform fee, and a PostgreSQL event indexer feeds a REST API and a Socket.IO feed that both frontends read. It is a demonstration project. It has never been deployed to a public network and its own security notes say a professional audit is required before any real use.
+ERC-721 NFT marketplace with batch minting, royalties and a PostgreSQL event indexer, on a local Hardhat chain. Creators mint single or batch NFTs with IPFS metadata, list them on a marketplace contract that pays royalties and a platform fee, and a PostgreSQL event indexer feeds a REST API and a Socket.IO feed that both frontends read. It runs on a local Hardhat chain, and its security notes list a professional audit as the step before any public network.
 
 ## What is in it
 
@@ -120,7 +120,7 @@ NFT-Trading/
 
 ## Data layer
 
-The backend reaches PostgreSQL through Prisma 7 (`backend/prisma/schema.prisma`). The tables are still built by `backend/migrations/001_nft_tables.sql` (`npm run migrate`). Prisma Migrate is not used, and `npm run db:drift` fails when the schema file and the migrated database disagree. Service methods keep their signatures and snake_case row types, so the routes did not change.
+The backend reaches PostgreSQL through Prisma 7 (`backend/prisma/schema.prisma`). The tables are still built by `backend/migrations/001_nft_tables.sql` (`npm run migrate`). Migrations stay in that SQL file, and `npm run db:drift` fails when the schema file and the migrated database disagree. Service methods keep their signatures and snake_case row types, so the routes did not change.
 
 Of the 36 data-access methods (counted 2026-10-22), 18 use Prisma Client only, 4 mix it with raw SQL and 14 are raw, written as `$queryRaw` or `$executeRaw` tagged templates with bound parameters. Raw stays for four reasons:
 
@@ -212,11 +212,11 @@ What the code does:
 - Contracts use OpenZeppelin libraries, owner-only minting and fee updates, input checks (zero price, zero address, empty URI, batch size, royalty and fee caps) and a reentrancy guard on `buyNFT` and `withdrawFees`. Solidity 0.8.30 gives overflow checks.
 - The backend sends every value to PostgreSQL as a bound parameter, through Prisma Client or a tagged `$queryRaw` template. One query used to paste the day count into its SQL text, and now binds it.
 
-What it does not do:
-- No rate limiting on the REST API or the WebSocket server.
+Open items:
+- Rate limiting for the REST API and the WebSocket server.
 - CORS defaults to `*` unless `CORS_ORIGIN` is set.
 - The creator dashboard receives the Pinata token as a browser-side variable, so anyone who can open the dashboard can read it.
-- The contracts have not been audited. This is development software built around test accounts and a local chain.
+- The contracts are written for test accounts and a local chain, and an audit comes before any public network.
 
 `docs/SECURITY.md` has the full checklist, including the open items. Get the contracts audited before putting them on a public network, and keep private keys and real environment files out of the repository.
 
@@ -226,17 +226,16 @@ What it does not do:
 - [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): fixes for the common stack failures
 - [docs/SECURITY.md](docs/SECURITY.md): security checklist and open items
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): system design
-- [docs/PRODUCTION.md](docs/PRODUCTION.md): notes on what a public deployment would need; I have not followed it
+- [docs/PRODUCTION.md](docs/PRODUCTION.md): notes on what a public deployment would need
 
-## Not done
+## Next steps
 
-- The cache is in memory in one process, so it would need a shared store if the backend ran as several instances
-- A block range whose chain reads still fail after three attempts is logged and skipped, not replayed
-
-- No public deployment, testnet or mainnet
-- No rate limiting
-- No contract audit
-- No frontend unit tests, and the integration scripts need the whole Docker stack running
+- A shared store for the cache if the backend runs as several instances (today it is in memory in one process)
+- Replaying a block range whose chain reads still fail after three attempts (today it is logged and skipped)
+- A public deployment on a testnet or mainnet
+- Rate limiting
+- A contract audit
+- Frontend unit tests (the integration scripts run against the whole Docker stack)
 - Auctions, offers and bids, collections, multi-chain support and lazy minting
 
 ## License
