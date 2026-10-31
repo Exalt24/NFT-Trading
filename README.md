@@ -22,6 +22,13 @@ ERC-721 NFT marketplace with batch minting, royalties and a PostgreSQL event ind
 - Buy, list, cancel and re-price with MetaMask
 - Analytics charts (volume, price distribution, top traders) and per-NFT price history, drawn with Recharts
 
+### Remix web client (`web-remix/`)
+- A second client for the same API, built on React Router framework mode (what Remix is now) in strict TypeScript.
+- Loaders read the API and filter by search text and price range from the URL, so the listings page works without client JavaScript.
+- The NFT page answers 404 for an unknown token and 503 when the backend is down.
+- A "watch this NFT" form posts to an action that validates on the server and returns field errors.
+- It was built and tested against the local Docker stack with sample data, and it has not been deployed. Run and test steps: [docs/WEB_REMIX.md](docs/WEB_REMIX.md).
+
 ### Contracts (`contracts/`)
 - `GameNFT.sol`: ERC-721 with URI storage and ERC-2981 royalties on OpenZeppelin 5.4.0, owner-only minting
 - `Marketplace.sol`: listing, buying, cancelling and price updates, a 2.5% platform fee capped at 10%, royalty payout, overpayment refund, and a reentrancy guard on `buyNFT` and `withdrawFees`
@@ -99,6 +106,7 @@ NFT-Trading/
 │   └── migrations/         # PostgreSQL schema and its runner
 ├── marketplace-frontend/   # Marketplace UI (React, Vite)
 ├── creator-dashboard/      # Creator UI (React, Vite)
+├── web-remix/              # Remix-style marketplace client (React Router framework mode)
 ├── tests/
 │   ├── integration/        # 4 integration scripts
 │   └── e2e/                # full-stack.test.ts
@@ -115,6 +123,7 @@ NFT-Trading/
 | Contracts | Solidity 0.8.30, Hardhat 3.0.7, OpenZeppelin 5.4.0, ethers.js 6.15 |
 | Backend | Node.js 22, Express 5.1, PostgreSQL 18, Prisma 7, Socket.IO 4.8, Pinata SDK |
 | Frontend | React 19.2, Vite 7.1, Tailwind CSS 4.1, Recharts 3.3 |
+| Remix client | React Router 8.5 framework mode, Tailwind CSS 4, Playwright |
 | Language | TypeScript 5.9 |
 | Container | Docker |
 
@@ -122,12 +131,7 @@ NFT-Trading/
 
 The backend reaches PostgreSQL through Prisma 7 (`backend/prisma/schema.prisma`). The tables are still built by `backend/migrations/001_nft_tables.sql` (`npm run migrate`). Migrations stay in that SQL file, and `npm run db:drift` fails when the schema file and the migrated database disagree. Service methods keep their signatures and snake_case row types, so the routes did not change.
 
-Of the 36 data-access methods (counted 2026-10-22), 18 use Prisma Client only, 4 mix it with raw SQL and 14 are raw, written as `$queryRaw` or `$executeRaw` tagged templates with bound parameters. Raw stays for four reasons:
-
-- Price and fees are TEXT wei strings, so totals, averages, minimums, ranges and ordering by value need `CAST(... AS numeric)`, which `aggregate()`, `orderBy` and `where` cannot do. That covers most analytics methods, the marketplace floor price, price range, most expensive sales and trading volume, and the volume half of user stats.
-- Prisma has no syntax for sales by hour (`EXTRACT`), the activity feed (`UNION ALL`) or NFT search (`LIKE` on `token_id::text` plus `ILIKE` on a JSON field).
-- `createNFT`, `createListing`, the IPFS cache write and the first read of a sync marker are `INSERT ... ON CONFLICT`. Prisma 7.10.1 runs `upsert()` as a SELECT then an INSERT, and ten simultaneous calls for one key failed with P2002 in 3 of 6 runs on 2026-10-22.
-- `migrations/run.ts` stays on `pg`, because it sends a multi-statement file. The event indexer has no batched inserts, so nothing else is kept raw for speed.
+Of the 36 data-access methods (counted 2026-10-22), 18 use Prisma Client only, 4 mix it with raw SQL and 14 are raw, written as `$queryRaw` or `$executeRaw` tagged templates with bound parameters. Raw stays for four reasons (text wei prices that need a numeric cast, SQL Prisma has no syntax for, `INSERT ... ON CONFLICT`, and the multi-statement migration runner), listed in [docs/DATA_LAYER.md](docs/DATA_LAYER.md).
 
 ```powershell
 docker compose up -d --wait postgres      # PostgreSQL 18 on host port 55432

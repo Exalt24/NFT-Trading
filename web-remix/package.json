@@ -1,0 +1,36 @@
+{
+  "name": "nft-marketplace-web-remix",
+  "version": "1.0.0",
+  "description": "React Router framework mode (Remix) client for the NFT marketplace backend API",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "react-router dev --port 3004",
+    "build": "react-router build",
+    "start": "react-router-serve ./build/server/index.js",
+    "typecheck": "react-router typegen && tsc --noEmit",
+    "test": "tsx --test tests/unit/*.test.ts",
+    "test:mutation": "tsx tests/mutation-check.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@react-router/node": "^8.5.1",
+    "@react-router/serve": "^8.5.1",
+    "isbot": "^5.1.36",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router": "^8.5.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@react-router/dev": "^8.5.1",
+    "@tailwindcss/vite": "^4.1.14",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "tailwindcss": "^4.1.14",
+    "tsx": "^4.20.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4"
+  }
+}
