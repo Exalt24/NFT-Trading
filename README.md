@@ -27,7 +27,7 @@ ERC-721 NFT marketplace with batch minting, royalties and a PostgreSQL event ind
 - Loaders read the API and filter by search text and price range from the URL, so the listings page works with JavaScript off.
 - The NFT page answers 404 for an unknown token and 503 when the backend is unreachable.
 - A "watch this NFT" form posts to an action that validates on the server and returns field errors.
-- It was built and tested against the local Docker stack with sample data, and it has not been deployed. Run and test steps: [docs/WEB_REMIX.md](docs/WEB_REMIX.md).
+- It runs and is tested against the local Docker stack with sample data. Run and test steps: [docs/WEB_REMIX.md](docs/WEB_REMIX.md).
 
 ### Contracts (`contracts/`)
 - `GameNFT.sol`: ERC-721 with URI storage and ERC-2981 royalties on OpenZeppelin 5.4.0, owner-only minting
