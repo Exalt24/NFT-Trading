@@ -34,7 +34,7 @@ Creators mint single or batch NFTs with IPFS metadata. They list them on a marke
 ### Contracts (`contracts/`)
 - `GameNFT.sol`: ERC-721 with URI storage and ERC-2981 royalties on OpenZeppelin 5.4.0, owner-only minting.
 - `Marketplace.sol`: listing, buying, cancelling and price updates. It takes a 2.5% platform fee capped at 10%, pays out royalties and refunds overpayment. A reentrancy guard covers `buyNFT` and `withdrawFees`.
-- 62 passing Hardhat tests: 27 for GameNFT and 35 for Marketplace.
+- 64 passing Hardhat tests: 27 for GameNFT, 35 for Marketplace and 2 reentrancy attack tests. A seller contract buys a second listing from inside its own sale payout, and the guard on `buyNFT` refuses it. Taking the guard off makes both attack tests fail.
 
 ### Backend (`backend/`)
 - An event indexer that reads contract events into PostgreSQL. Every chain read is retried with backoff, so one dropped RPC request does not skip a block range.
@@ -145,7 +145,7 @@ npm install
 npx hardhat test
 ```
 
-On 2026-10-11 this printed `62 passing` (run inside the Hardhat container): 27 in `GameNFT.test.ts` and 35 in `Marketplace.test.ts`. Add `--gas-report` for gas figures, or `--grep "Should allow claiming"` to run one test.
+On 2026-12-19 this printed `64 passing`: 27 in `GameNFT.test.ts`, 35 in `Marketplace.test.ts` and 2 in `Reentrancy.test.ts`, which uses the helper contract `contracts/mocks/ReentrantSeller.sol`. Add `--gas-report` for gas figures, or `--grep "Should allow claiming"` to run one test.
 
 ### Integration scripts
 
