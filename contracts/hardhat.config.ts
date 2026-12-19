@@ -28,6 +28,23 @@ const config: HardhatUserConfig = {
       url: 'http://127.0.0.1:8545',
       chainId: 31337,
     },
+    // Sepolia testnet: RPC url and deployer key come from the environment, never from the repo.
+    sepolia: {
+      type: 'http',
+      chainType: 'l1',
+      chainId: 11155111,
+      url: process.env.SEPOLIA_RPC_URL ?? 'https://ethereum-sepolia-rpc.publicnode.com',
+      accounts: process.env.SEPOLIA_PRIVATE_KEY ? [process.env.SEPOLIA_PRIVATE_KEY] : [],
+    },
+  },
+
+  verify: {
+    etherscan: {
+      apiKey: process.env.ETHERSCAN_API_KEY ?? '',
+    },
+    sourcify: {
+      enabled: true,
+    },
   },
   
   paths: {
