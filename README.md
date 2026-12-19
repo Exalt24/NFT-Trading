@@ -36,6 +36,23 @@ Creators mint single or batch NFTs with IPFS metadata. They list them on a marke
 - `Marketplace.sol`: listing, buying, cancelling and price updates. It takes a 2.5% platform fee capped at 10%, pays out royalties and refunds overpayment. A reentrancy guard covers `buyNFT` and `withdrawFees`.
 - 64 passing Hardhat tests: 27 for GameNFT, 35 for Marketplace and 2 reentrancy attack tests. A seller contract buys a second listing from inside its own sale payout, and the guard on `buyNFT` refuses it. Taking the guard off makes both attack tests fail.
 
+### Deployed on Sepolia
+Both contracts are deployed to the Ethereum Sepolia testnet and their source is verified on Etherscan (exact match). This is a test deployment with no real funds.
+
+| Contract | Address |
+| --- | --- |
+| `Marketplace` | [`0xa079b7D256369e7f2e4b66DCC3Bdf134FE132B88`](https://sepolia.etherscan.io/address/0xa079b7D256369e7f2e4b66DCC3Bdf134FE132B88#code) |
+| `GameNFT` | [`0xafF3D2A680C707DAE0B478cb7351AFB54C9139F4`](https://sepolia.etherscan.io/address/0xafF3D2A680C707DAE0B478cb7351AFB54C9139F4#code) |
+
+One security decision in `Marketplace.buyNFT`: the listing is marked inactive before any external call, and the function also carries `nonReentrant`. A seller contract that re-enters during its payout finds the listing closed and the guard refusing the second entry.
+
+Deploy and verify from `contracts/` with `SEPOLIA_PRIVATE_KEY` and `ETHERSCAN_API_KEY` set in the environment (`SEPOLIA_RPC_URL` overrides the public RPC default):
+
+```bash
+npx hardhat ignition deploy ignition/modules/DeployAll.ts --network sepolia --deployment-id sepolia-11155111
+npx hardhat ignition verify sepolia-11155111 --network sepolia
+```
+
 ### Backend (`backend/`)
 - An event indexer that reads contract events into PostgreSQL. Every chain read is retried with backoff, so one dropped RPC request does not skip a block range.
 - Analytics responses are cached in memory for 15 seconds. The cache clears whenever the indexer processes new events, and a burst of identical requests shares one database query.
