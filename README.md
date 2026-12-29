@@ -37,7 +37,7 @@ Creators mint single or batch NFTs with IPFS metadata. They list them on a marke
 - 64 passing Hardhat tests: 27 for GameNFT, 35 for Marketplace and 2 reentrancy attack tests. A seller contract buys a second listing from inside its own sale payout, and the guard on `buyNFT` refuses it. Taking the guard off makes both attack tests fail.
 
 ### Deployed on Sepolia
-Both contracts are deployed to the Ethereum Sepolia testnet and their source is verified on Etherscan (exact match). This is a test deployment with no real funds.
+Both contracts are deployed to the Ethereum Sepolia testnet and their source is verified on Etherscan (exact match). It is a testnet deployment, so it runs on Sepolia test ETH.
 
 | Contract | Address |
 | --- | --- |
